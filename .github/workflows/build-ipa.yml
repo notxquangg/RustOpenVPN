@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -16,24 +16,24 @@ jobs:
           brew install xcodegen
           rustup target add aarch64-apple-ios
       - name: Build Rust library
-        run: ./build-rust.sh
+        run: sh ./build-rust.sh
       - name: Generate Xcode project
         run: xcodegen generate
       - name: Build iOS app and packet tunnel
         run: |
           set -o pipefail
-          xcodebuild -project SwiftRustVPN.xcodeproj -scheme SwiftRustVPN -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project RustOpenVPN.xcodeproj -scheme RustOpenVPN -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - name: Package unsigned IPA
         run: |
           set -eu
-          APP="build/Build/Products/Release-iphoneos/SwiftRustVPN.app"
+          APP="build/Build/Products/Release-iphoneos/RustOpenVPN.app"
           test -d "$APP/PlugIns/Tunnel.appex"
           mkdir -p build/ipa/Payload
           cp -R "$APP" build/ipa/Payload/
           cd build/ipa
-          zip -qry SwiftRustVPN-unsigned.ipa Payload
+          zip -qry RustOpenVPN-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: SwiftRustVPN-unsigned-ipa
-          path: build/ipa/SwiftRustVPN-unsigned.ipa
+          name: RustOpenVPN-unsigned-ipa
+          path: build/ipa/RustOpenVPN-unsigned.ipa
           if-no-files-found: error
