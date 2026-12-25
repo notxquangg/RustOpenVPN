@@ -2,6 +2,8 @@ import Foundation
 import NetworkExtension
 import OpenVPNAdapter
 
+extension NEPacketTunnelFlow: OpenVPNAdapterPacketFlow {}
+
 final class PacketTunnelProvider: NEPacketTunnelProvider {
     private let adapter = OpenVPNAdapter()
     private var pendingStart: ((Error?) -> Void)?
@@ -11,7 +13,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         guard let proto = protocolConfiguration as? NETunnelProviderProtocol,
               let info = proto.providerConfiguration,
               let profile = info["ovpn"] as? Data, !profile.isEmpty else {
-            completionHandler(NSError(domain: "SwiftRustVPN", code: 2, userInfo: [NSLocalizedDescriptionKey: "Missing .ovpn configuration"]))
+            completionHandler(NSError(domain: "RustOpenVPN", code: 2, userInfo: [NSLocalizedDescriptionKey: "Missing .ovpn configuration"]))
             return
         }
         pendingStart = completionHandler
@@ -20,12 +22,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         configuration.fileContent = profile
         configuration.disableClientCert = true
         do {
-            try adapter.applyConfiguration(configuration)
+            try adapter.apply(configuration: configuration)
             if let username = info["username"] as? String, !username.isEmpty {
                 let credentials = OpenVPNCredentials()
                 credentials.username = username
                 credentials.password = info["password"] as? String ?? ""
-                try adapter.provideCredentials(credentials)
+                try adapter.provide(credentials: credentials)
             }
             adapter.connect(using: packetFlow)
         } catch { finish(error) }
@@ -43,14 +45,14 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     }
 }
 extension PacketTunnelProvider: OpenVPNAdapterDelegate {
-    func openVPNAdapter(_ adapter: OpenVPNAdapter, configureTunnelWith settings: NEPacketTunnelNetworkSettings?, completionHandler: @escaping (Error?) -> Void) {
+    func openVPNAdapter(_ adapter: OpenVPNAdapter, configureTunnelWithNetworkSettings settings: NEPacketTunnelNetworkSettings?, completionHandler: @escaping (Error?) -> Void) {
         setTunnelNetworkSettings(settings, completionHandler: completionHandler)
     }
     func openVPNAdapter(_ adapter: OpenVPNAdapter, handleEvent event: OpenVPNAdapterEvent, message: String?) {
         switch event {
         case .connected: finish(nil)
         case .disconnected:
-            if !started { finish(NSError(domain: "SwiftRustVPN", code: 3, userInfo: [NSLocalizedDescriptionKey: message ?? "Disconnected before connection"])) }
+            if !started { finish(NSError(domain: "RustOpenVPN", code: 3, userInfo: [NSLocalizedDescriptionKey: message ?? "Disconnected before connection"])) }
         default: break
         }
     }

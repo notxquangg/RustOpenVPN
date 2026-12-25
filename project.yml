@@ -5,23 +5,33 @@ settings:
   base:
     IPHONEOS_DEPLOYMENT_TARGET: '17.0'
     SWIFT_VERSION: '5.0'
+    MARKETING_VERSION: '1.0'
+    CURRENT_PROJECT_VERSION: '1'
+    SWIFT_OPTIMIZATION_LEVEL: -Osize
+    GCC_OPTIMIZATION_LEVEL: s
+    DEAD_CODE_STRIPPING: YES
+    DEPLOYMENT_POSTPROCESSING: YES
+    STRIP_INSTALLED_PRODUCT: YES
     TARGETED_DEVICE_FAMILY: '1,2'
 packages:
   OpenVPNAdapter:
     url: https://github.com/Windscribe/iOSOpenVPNAdapter.git
-    branch: main
+    revision: b56169baf95e24e0c5b6b258ec5a0a6fd1317d0f
 targets:
-  SwiftRustVPN:
+  RustOpenVPN:
     type: application
     platform: iOS
+    scheme: {}
     sources: [App]
     dependencies:
       - target: Tunnel
         embed: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.SwiftRustVPN
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.RustOpenVPN
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: OpenVpn
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_ENTITLEMENTS: Config/NetworkExtension.entitlements
         LIBRARY_SEARCH_PATHS: $(PROJECT_DIR)/Libraries
@@ -35,9 +45,9 @@ targets:
         product: OpenVPNAdapter
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.SwiftRustVPN.Tunnel
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.RustOpenVPN.Tunnel
         INFOPLIST_FILE: Tunnel/Info.plist
-        GENERATE_INFOPLIST_FILE: NO
+        GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_ENTITLEMENTS: Config/NetworkExtension.entitlements
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES

@@ -19,9 +19,9 @@ import NetworkExtension
     private func load() async {
         do {
             let managers = try await NETunnelProviderManager.loadAllFromPreferences()
-            manager = managers.first(where: { ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == "com.example.SwiftRustVPN.Tunnel" })
+            manager = managers.first(where: { ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == "com.example.RustOpenVPN.Tunnel" })
             updateStatus()
-        } catch { error = error.localizedDescription }
+        } catch { self.error = error.localizedDescription }
     }
     private func updateStatus() {
         switch manager?.connection.status {
@@ -38,11 +38,11 @@ import NetworkExtension
                 guard let data = server.config.data(using: .utf8), data.count < 256_000 else { throw VPNError.invalidData }
                 let mgr = manager ?? NETunnelProviderManager()
                 let proto = NETunnelProviderProtocol()
-                proto.providerBundleIdentifier = "com.example.SwiftRustVPN.Tunnel"
+                proto.providerBundleIdentifier = "com.example.RustOpenVPN.Tunnel"
                 proto.serverAddress = server.host
                 proto.providerConfiguration = ["ovpn": data, "username": username, "password": password]
                 mgr.protocolConfiguration = proto
-                mgr.localizedDescription = "SwiftRust VPN · \(server.country)"
+                mgr.localizedDescription = "OpenVpn · \(server.country)"
                 mgr.isEnabled = true
                 try await mgr.saveToPreferences()
                 try await mgr.loadFromPreferences()

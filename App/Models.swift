@@ -10,11 +10,10 @@ struct VPNServer: Codable, Identifiable, Hashable {
     let source: String
 }
 enum VPNError: LocalizedError {
-    case invalidData, noEngine
+    case invalidData
     var errorDescription: String? {
         switch self {
         case .invalidData: return "The source returned an invalid server list."
-        case .noEngine: return "OpenVPN tunnel engine is not linked yet. This build cannot connect."
         }
     }
 }
